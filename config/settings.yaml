@@ -1,7 +1,6 @@
 # Models to run on every image: one name runs one model, several names compare them.
-# One-stage: ssdlite, retinanet, yolo
-# Two-stage: fasterrcnn_mobilenet_320, fasterrcnn_mobilenet, fasterrcnn, maskrcnn
-models: [ssdlite, retinanet, fasterrcnn_mobilenet_320, fasterrcnn_mobilenet, fasterrcnn, maskrcnn, yolo]
+# Available: ssdlite, fasterrcnn, maskrcnn, yolo, rtdetr
+models: [ssdlite, fasterrcnn, yolo, rtdetr]
 
 # cpu, or cuda for an NVIDIA GPU.
 device: cpu

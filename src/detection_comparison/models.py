@@ -9,20 +9,14 @@ import torch
 from PIL import Image
 from torchvision.models import WeightsEnum
 from torchvision.models.detection import (
-    FasterRCNN_MobileNet_V3_Large_320_FPN_Weights,
-    FasterRCNN_MobileNet_V3_Large_FPN_Weights,
     FasterRCNN_ResNet50_FPN_V2_Weights,
     MaskRCNN_ResNet50_FPN_V2_Weights,
-    RetinaNet_ResNet50_FPN_V2_Weights,
     SSDLite320_MobileNet_V3_Large_Weights,
-    fasterrcnn_mobilenet_v3_large_320_fpn,
-    fasterrcnn_mobilenet_v3_large_fpn,
     fasterrcnn_resnet50_fpn_v2,
     maskrcnn_resnet50_fpn_v2,
-    retinanet_resnet50_fpn_v2,
     ssdlite320_mobilenet_v3_large,
 )
-from ultralytics import YOLO
+from ultralytics import RTDETR, YOLO
 
 
 @dataclass(frozen=True)
@@ -69,10 +63,10 @@ class TorchvisionDetector:
         )
 
 
-class YoloDetector:
-    """Wrap an Ultralytics YOLO model behind a common `predict` method."""
+class UltralyticsDetector:
+    """Wrap an Ultralytics YOLO or RT-DETR model behind a common `predict` method."""
 
-    def __init__(self, model: YOLO, device: str) -> None:
+    def __init__(self, model: YOLO | RTDETR, device: str) -> None:
         self._model = model
         self._device = device
 
@@ -80,7 +74,7 @@ class YoloDetector:
         """Detect objects in an RGB image, keeping scores above score_threshold."""
         # nms=False selects the YOLO26 mode that needs no duplicate removal. With the
         # default mode, accuracy depends on duplicate removal settings that Ultralytics
-        # changes between prediction and its own evaluation.
+        # changes between prediction and its own evaluation. RT-DETR never needs it.
         # The model takes one or several images and returns one result per image.
         result = self._model.predict(
             image,
@@ -97,28 +91,14 @@ class YoloDetector:
         )
 
 
-Detector = TorchvisionDetector | YoloDetector
+Detector = TorchvisionDetector | UltralyticsDetector
 
-# Names allowed in settings.yaml. Weights are named explicitly instead of using
-# DEFAULT, which can change between releases.
+# Names allowed in settings.yaml. Torchvision weights are named explicitly instead of
+# using DEFAULT, which can change between releases.
 TORCHVISION_MODELS: dict[str, tuple[Callable[..., torch.nn.Module], WeightsEnum]] = {
-    # One-stage models.
     "ssdlite": (
         ssdlite320_mobilenet_v3_large,
         SSDLite320_MobileNet_V3_Large_Weights.COCO_V1,
-    ),
-    "retinanet": (
-        retinanet_resnet50_fpn_v2,
-        RetinaNet_ResNet50_FPN_V2_Weights.COCO_V1,
-    ),
-    # Two-stage models.
-    "fasterrcnn_mobilenet_320": (
-        fasterrcnn_mobilenet_v3_large_320_fpn,
-        FasterRCNN_MobileNet_V3_Large_320_FPN_Weights.COCO_V1,
-    ),
-    "fasterrcnn_mobilenet": (
-        fasterrcnn_mobilenet_v3_large_fpn,
-        FasterRCNN_MobileNet_V3_Large_FPN_Weights.COCO_V1,
     ),
     "fasterrcnn": (
         fasterrcnn_resnet50_fpn_v2,
@@ -129,19 +109,24 @@ TORCHVISION_MODELS: dict[str, tuple[Callable[..., torch.nn.Module], WeightsEnum]
         MaskRCNN_ResNet50_FPN_V2_Weights.COCO_V1,
     ),
 }
-# The "s" size has a published accuracy close to Faster R-CNN (47.8 vs 46.7 mAP on
-# COCO), which makes their speeds comparable.
-YOLO_WEIGHTS = "yolo26s.pt"
-MODEL_NAMES = [*TORCHVISION_MODELS, "yolo"]
+ULTRALYTICS_MODELS: dict[str, tuple[type[YOLO] | type[RTDETR], str]] = {
+    # The "s" size has a published accuracy close to Faster R-CNN (47.8 vs 46.7 mAP
+    # on COCO), which makes their speeds comparable.
+    "yolo": (YOLO, "yolo26s.pt"),
+    # The smallest pretrained RT-DETR that Ultralytics provides.
+    "rtdetr": (RTDETR, "rtdetr-l.pt"),
+}
+MODEL_NAMES = [*TORCHVISION_MODELS, *ULTRALYTICS_MODELS]
 
 
 def load_detector(name: str, device: str) -> Detector:
     """Load a model of MODEL_NAMES on "cpu" or "cuda", downloading it if needed."""
-    if name == "yolo":
-        # Stored next to the torchvision weights; by default Ultralytics downloads
-        # them into the current folder.
-        weights_path = Path(torch.hub.get_dir()) / "checkpoints" / YOLO_WEIGHTS
-        return YoloDetector(YOLO(weights_path), device)
+    if name in TORCHVISION_MODELS:
+        build_model, weights = TORCHVISION_MODELS[name]
+        return TorchvisionDetector(build_model(weights=weights), weights, device)
 
-    build_model, weights = TORCHVISION_MODELS[name]
-    return TorchvisionDetector(build_model(weights=weights), weights, device)
+    model_class, weights_file = ULTRALYTICS_MODELS[name]
+    # Stored next to the torchvision weights; by default Ultralytics downloads them
+    # into the current folder.
+    weights_path = Path(torch.hub.get_dir()) / "checkpoints" / weights_file
+    return UltralyticsDetector(model_class(weights_path), device)

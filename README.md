@@ -8,15 +8,13 @@ Detection libraries use different output formats and class numbering, which make
 
 ## Models
 
-| Name in settings | Model | Type | Published COCO mAP |
-|---|---|---|---|
-| `ssdlite` | SSDLite320 MobileNetV3 | One-stage | 21.3 |
-| `retinanet` | RetinaNet ResNet-50 FPN v2 | One-stage | 41.5 |
-| `yolo` | YOLO26s, NMS-free mode | One-stage | 47.8 |
-| `fasterrcnn_mobilenet_320` | Faster R-CNN MobileNetV3 FPN, 320 px | Two-stage | 22.8 |
-| `fasterrcnn_mobilenet` | Faster R-CNN MobileNetV3 FPN | Two-stage | 32.8 |
-| `fasterrcnn` | Faster R-CNN ResNet-50 FPN v2 | Two-stage | 46.7 |
-| `maskrcnn` | Mask R-CNN ResNet-50 FPN v2 | Two-stage, with masks | 47.4 |
+| Name in settings | Model | Type | Typical use | Published COCO mAP |
+|---|---|---|---|---|
+| `ssdlite` | SSDLite320 MobileNetV3 | One-stage | Mobile and embedded devices | 21.3 |
+| `yolo` | YOLO26s, NMS-free mode | One-stage | Real-time detection | 47.8 |
+| `fasterrcnn` | Faster R-CNN ResNet-50 FPN v2 | Two-stage | Classic research baseline | 46.7 |
+| `rtdetr` | RT-DETR-L | Transformer | Real-time detection | 53.0 |
+| `maskrcnn` | Mask R-CNN ResNet-50 FPN v2 | Two-stage | Object outlines, not only boxes | 47.4 |
 
 These box mAP figures (COCO val2017) come from [torchvision](https://docs.pytorch.org/vision/stable/models.html#object-detection) and [Ultralytics](https://github.com/ultralytics/ultralytics); they were not measured by this project.
 
@@ -48,7 +46,7 @@ Then run:
 uv run python -m detection_comparison.main
 ```
 
-The first run downloads the model weights (about 700 MB for all seven). Every `.jpg` file in `data/images` is processed, and the results are saved in `outputs/`:
+The first run downloads the model weights (about 460 MB for all five). Every `.jpg` file in `data/images` is processed, and the results are saved in `outputs/`:
 
 - `<model>/<image>.jpg`: the annotated images.
 - `summary.csv`: the number of objects and the inference time for each model and image.

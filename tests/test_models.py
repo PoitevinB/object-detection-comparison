@@ -9,7 +9,7 @@ from PIL import Image
 from torchvision.transforms.functional import pil_to_tensor
 from ultralytics.engine.results import Results
 
-from detection_comparison.models import TorchvisionDetector, YoloDetector
+from detection_comparison.models import TorchvisionDetector, UltralyticsDetector
 
 IMAGE = Image.new("RGB", (40, 30))
 BOXES = torch.tensor([[1.0, 2.0, 10.0, 12.0], [5.0, 5.0, 20.0, 20.0]])
@@ -56,7 +56,7 @@ def test_torchvision_detector_returns_one_mask_per_detection() -> None:
     assert detections.masks.shape == (2, 30, 40)
 
 
-def test_yolo_detector_returns_the_common_format() -> None:
+def test_ultralytics_detector_returns_the_common_format() -> None:
     class_ids = torch.tensor([0.0, 1.0])
     result = Results(
         orig_img=np.zeros((30, 40, 3), dtype=np.uint8),
@@ -66,7 +66,7 @@ def test_yolo_detector_returns_the_common_format() -> None:
     )
     fake_model = SimpleNamespace(predict=lambda image, **options: [result])
 
-    detections = YoloDetector(fake_model, device="cpu").predict(
+    detections = UltralyticsDetector(fake_model, device="cpu").predict(
         IMAGE, score_threshold=0.1
     )
 
