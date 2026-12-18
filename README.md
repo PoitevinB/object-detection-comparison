@@ -1,22 +1,39 @@
 # Object detection comparison
 
-Run several pretrained object detection models on the same images and compare their detections and speed.
+Which pretrained object detector should you choose, given your accuracy, speed, memory and license constraints? This project measures four of them on the same 5,000 images and the same GPU.
 
-Detection libraries use different output formats and class numbering, which makes their models hard to compare side by side. Here, every model returns the same format, and switching models only takes one line in a settings file.
+Detection libraries use different output formats and class numbering, which makes their models hard to compare. Here, every model returns the same format, and switching models only takes one line in a settings file.
 
-![The same photo annotated by four of the models](docs/comparison.jpg)
+![The same photo annotated by the four models](docs/comparison.jpg)
 
-## Models
+## Results
 
-| Name in settings | Model | Type | Typical use | Published COCO mAP |
-|---|---|---|---|---|
-| `ssdlite` | SSDLite320 MobileNetV3 | One-stage | Mobile and embedded devices | 21.3 |
-| `yolo` | YOLO26s, NMS-free mode | One-stage | Real-time detection | 47.8 |
-| `fasterrcnn` | Faster R-CNN ResNet-50 FPN v2 | Two-stage | Classic research baseline | 46.7 |
-| `rtdetr` | RT-DETR-L | Transformer | Real-time detection | 53.0 |
-| `maskrcnn` | Mask R-CNN ResNet-50 FPN v2 | Two-stage | Object outlines, not only boxes | 47.4 |
+| Model | Type | mAP | Published mAP | Precision | Recall | Time per image | GPU memory |
+|---|---|---|---|---|---|---|---|
+| SSDLite320 MobileNetV3 | One-stage | 21.3 | 21.3 | 0.83 | 0.24 | 24.1 ms | 79 MB |
+| YOLO26s, NMS-free mode | One-stage | 47.5 | 47.8 | 0.90 | 0.45 | **9.5 ms** | 207 MB |
+| Faster R-CNN ResNet-50 FPN v2 | Two-stage | 46.7 | 46.7 | 0.60 | 0.73 | 168.2 ms | 1187 MB |
+| RT-DETR-L | Transformer | **52.8** | 53.0 | 0.82 | 0.62 | 36.1 ms | 258 MB |
 
-These box mAP figures (COCO val2017) come from [torchvision](https://docs.pytorch.org/vision/stable/models.html#object-detection) and [Ultralytics](https://github.com/ultralytics/ultralytics); they were not measured by this project.
+![Accuracy against time per image for the four models](docs/benchmark.png)
+
+Measured on the full COCO val2017 set with one GTX 1070 Ti, one image at a time. mAP is the COCO average over IoU thresholds from 0.50 to 0.95. Precision and recall are for a confidence threshold of 0.5 and an IoU of 0.5. Time is the median, and memory is the peak allocated by PyTorch. The scores by object size are in [benchmark.csv](docs/benchmark.csv). Published figures come from [torchvision](https://docs.pytorch.org/vision/stable/models.html#object-detection) and [Ultralytics](https://github.com/ultralytics/ultralytics).
+
+### Which model to choose
+
+- **Real-time detection: YOLO26s.** It is the fastest, and only RT-DETR-L is more accurate. At a threshold of 0.5 it misses more than half of the objects, so lower the threshold if missed objects matter more than false detections.
+- **Best accuracy: RT-DETR-L.** It gains 5.3 mAP points over YOLO26s but takes almost four times as long.
+- **Very little GPU memory: SSDLite.** It uses the least memory, but it finds almost no small objects (mAP of 1.1).
+- **Research baseline: Faster R-CNN.** It is useful for comparing with earlier work, but YOLO26s and RT-DETR-L are both more accurate and much faster here.
+- **Closed-source product: check the license first.** YOLO26s and RT-DETR-L run through Ultralytics, which is under AGPL-3.0 or a paid license. torchvision, used for the other two, is under a BSD license, but notes that its pretrained weights may have their own terms.
+
+The smallest model is not the fastest: SSDLite takes longer than YOLO26s. In a separate run on 200 images, its network took about 6 ms, less than the 8 ms of YOLO26s, but torchvision's post-processing added 15 ms.
+
+### Limits
+
+- Each model keeps its own size and input resolution, so this compares ready-to-use models, not architectures alone.
+- Time includes image preparation on the CPU, and the ranking may change on other hardware. No phone or embedded device was tested.
+- All models were trained on COCO. These scores do not predict accuracy on other kinds of images.
 
 ## Installation
 
@@ -34,7 +51,7 @@ uv sync --no-group cpu --group cuda
 
 ## Usage
 
-Choose the models in [config/settings.yaml](config/settings.yaml):
+Choose the models in [config/settings.yaml](config/settings.yaml), which lists the available names. Mask R-CNN is also available, to outline objects, but is not part of the benchmark.
 
 ```yaml
 models: [fasterrcnn, yolo]
@@ -53,18 +70,26 @@ The first run downloads the model weights (about 460 MB for all five). Every `.j
 
 Inference times depend on the machine and on what else is running. The number of objects is not a measure of accuracy, since it includes false detections.
 
-To measure accuracy (COCO mAP, precision, recall), speed and GPU memory on annotated images:
-
-```bash
-uv run python -m detection_comparison.evaluate
-```
-
-The first run downloads the COCO val2017 annotations and images (about 1 GB). Results are saved in `outputs/evaluation.csv`. Set `evaluation_image_count` to a lower value for a quick try: the same images are always selected for a given value.
-
 Ultralytics sends anonymous usage statistics by default. To turn them off:
 
 ```bash
 uv run yolo settings sync=False
+```
+
+### Reproducing the benchmark
+
+With `device: cuda` and the four models in the settings:
+
+```bash
+uv run --no-group cpu --group cuda python -m detection_comparison.evaluate
+```
+
+The first run downloads the COCO val2017 annotations and images (about 1 GB). Results are saved in `outputs/evaluation.csv`. Set `evaluation_image_count` to a lower value for a quick try: the same images are always selected for a given value.
+
+To redraw the chart from `docs/benchmark.csv`, which is a copy of `outputs/evaluation.csv`:
+
+```bash
+uv run python scripts/plot_benchmark.py
 ```
 
 ## Adding a model
