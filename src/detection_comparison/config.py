@@ -19,7 +19,6 @@ class Settings:
     models: list[str]
     device: str
     score_threshold: float
-    mask_threshold: float
     evaluation_image_count: int
     images_dir: Path
     output_dir: Path
@@ -54,10 +53,9 @@ def load_settings(path: Path) -> Settings:
     if device == "cuda" and not torch.cuda.is_available():
         raise ValueError("device is cuda, but PyTorch finds no usable NVIDIA GPU")
 
-    for name in ("score_threshold", "mask_threshold"):
-        value = content[name]
-        if not isinstance(value, int | float) or not 0 <= value <= 1:
-            raise ValueError(f"{name} must be between 0 and 1, got {value!r}")
+    threshold = content["score_threshold"]
+    if not isinstance(threshold, int | float) or not 0 <= threshold <= 1:
+        raise ValueError(f"score_threshold must be between 0 and 1, got {threshold!r}")
 
     image_count = content["evaluation_image_count"]
     if not isinstance(image_count, int) or not 1 <= image_count <= COCO_VAL2017_SIZE:
@@ -73,8 +71,7 @@ def load_settings(path: Path) -> Settings:
     return Settings(
         models=models,
         device=device,
-        score_threshold=content["score_threshold"],
-        mask_threshold=content["mask_threshold"],
+        score_threshold=threshold,
         evaluation_image_count=image_count,
         images_dir=Path(content["images_dir"]),
         output_dir=Path(content["output_dir"]),

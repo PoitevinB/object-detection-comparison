@@ -38,7 +38,7 @@ def run_model(
         detections = detector.predict(image, settings.score_threshold)
         inference_ms = round((time.perf_counter() - start) * 1000)
 
-        annotated = draw_detections(image, detections, settings.mask_threshold)
+        annotated = draw_detections(image, detections)
         annotated.save(model_output_dir / image_path.name)
 
         object_count = len(detections.labels)

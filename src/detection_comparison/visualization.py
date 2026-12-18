@@ -2,17 +2,15 @@
 
 import zlib
 
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from detection_comparison.models import Detections
 
 TEXT_COLOR = "black"
 # Sizes are fractions of the image width, so they stay readable at any resolution.
-# These values, like the mask opacity, were chosen by eye.
+# These values were chosen by eye.
 LINE_WIDTH_RATIO = 0.004
 FONT_SIZE_RATIO = 0.02
-MASK_OPACITY = 120  # out of 255
 
 
 def _color_for(label: str) -> str:
@@ -23,19 +21,9 @@ def _color_for(label: str) -> str:
     return f"hsl({hue}, 100%, 70%)"
 
 
-def draw_detections(
-    image: Image.Image, detections: Detections, mask_threshold: float
-) -> Image.Image:
-    """Return a copy of `image` with a labelled box around each detection.
-
-    If the model predicts masks, pixels above `mask_threshold` are also colored.
-    """
+def draw_detections(image: Image.Image, detections: Detections) -> Image.Image:
+    """Return a copy of `image` with a labelled box around each detection."""
     annotated = image.copy()
-    if detections.masks is not None:
-        for label, mask in zip(detections.labels, detections.masks, strict=True):
-            opacity = np.where(mask > mask_threshold, MASK_OPACITY, 0).astype(np.uint8)
-            annotated.paste(_color_for(label), mask=Image.fromarray(opacity))
-
     draw = ImageDraw.Draw(annotated)
     line_width = max(1, round(image.width * LINE_WIDTH_RATIO))
     font = ImageFont.load_default(size=max(10, image.width * FONT_SIZE_RATIO))

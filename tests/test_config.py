@@ -8,7 +8,6 @@ VALID_SETTINGS = """
 models: [yolo, fasterrcnn]
 device: cpu
 score_threshold: 0.5
-mask_threshold: 0.3
 evaluation_image_count: 100
 images_dir: data/images
 output_dir: outputs
@@ -26,7 +25,6 @@ def test_loads_valid_settings(tmp_path: Path) -> None:
 
     assert settings.models == ["yolo", "fasterrcnn"]
     assert settings.score_threshold == 0.5
-    assert settings.mask_threshold == 0.3
     assert settings.evaluation_image_count == 100
     assert settings.images_dir == Path("data/images")
 
@@ -39,8 +37,7 @@ def test_loads_valid_settings(tmp_path: Path) -> None:
         ("models: [yolo, fasterrcnn]", "models: []", "non-empty list"),
         ("device: cpu", "device: gpu", "device must be cpu or cuda"),
         ("score_threshold: 0.5", "score_threshold: 5", "score_threshold"),
-        ("mask_threshold: 0.3", "mask_threshold: -1", "mask_threshold"),
-        ("mask_threshold: 0.3", "", "exactly these settings"),
+        ("score_threshold: 0.5", "", "exactly these settings"),
         (
             "evaluation_image_count: 100",
             "evaluation_image_count: 5001",

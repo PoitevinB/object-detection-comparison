@@ -10,10 +10,8 @@ from PIL import Image
 from torchvision.models import WeightsEnum
 from torchvision.models.detection import (
     FasterRCNN_ResNet50_FPN_V2_Weights,
-    MaskRCNN_ResNet50_FPN_V2_Weights,
     SSDLite320_MobileNet_V3_Large_Weights,
     fasterrcnn_resnet50_fpn_v2,
-    maskrcnn_resnet50_fpn_v2,
     ssdlite320_mobilenet_v3_large,
 )
 from ultralytics import RTDETR, YOLO
@@ -29,9 +27,6 @@ class Detections:
     boxes: np.ndarray  # shape (n, 4): x_min, y_min, x_max, y_max, in pixels
     labels: list[str]
     scores: np.ndarray  # shape (n,), between 0 and 1
-    # shape (n, height, width): probability that each pixel belongs to the object.
-    # None for models that only predict boxes.
-    masks: np.ndarray | None = None
 
 
 class TorchvisionDetector:
@@ -54,12 +49,10 @@ class TorchvisionDetector:
 
         kept = output["scores"] >= score_threshold
         class_ids = output["labels"][kept].tolist()
-        masks = output["masks"][kept, 0].numpy() if "masks" in output else None
         return Detections(
             boxes=output["boxes"][kept].numpy(),
             labels=[self._class_names[class_id] for class_id in class_ids],
             scores=output["scores"][kept].numpy(),
-            masks=masks,
         )
 
 
@@ -103,10 +96,6 @@ TORCHVISION_MODELS: dict[str, tuple[Callable[..., torch.nn.Module], WeightsEnum]
     "fasterrcnn": (
         fasterrcnn_resnet50_fpn_v2,
         FasterRCNN_ResNet50_FPN_V2_Weights.COCO_V1,
-    ),
-    "maskrcnn": (
-        maskrcnn_resnet50_fpn_v2,
-        MaskRCNN_ResNet50_FPN_V2_Weights.COCO_V1,
     ),
 }
 ULTRALYTICS_MODELS: dict[str, tuple[type[YOLO] | type[RTDETR], str]] = {

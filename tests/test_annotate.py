@@ -24,7 +24,6 @@ def images_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "models: [yolo, fasterrcnn]\n"
         "device: cpu\n"
         "score_threshold: 0.5\n"
-        "mask_threshold: 0.5\n"
         "evaluation_image_count: 100\n"
         f"images_dir: {folder}\n"
         f"output_dir: {tmp_path / 'outputs'}\n",
