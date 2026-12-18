@@ -62,7 +62,7 @@ models: [fasterrcnn, yolo]
 Then run:
 
 ```bash
-uv run python -m detection_comparison.main
+uv run python -m detection_comparison.annotate
 ```
 
 The first run downloads the model weights (about 460 MB for all five). Every `.jpg` file in `data/images` is processed, and the results are saved in `outputs/`:
@@ -86,7 +86,8 @@ With `device: cuda` and the four models in the settings:
 uv run --no-group cpu --group cuda python -m detection_comparison.evaluate
 ```
 
-The first run downloads the COCO val2017 annotations and images (about 1 GB). Results are saved in `outputs/evaluation.csv`. Set `evaluation_image_count` to a lower value for a quick try: the same images are always selected for a given value.
+The first run downloads the COCO val2017 annotations and images (about 1 GB). Results are saved in `outputs/evaluation.csv`. 
+The default is the full 5,000 images, which would take many hours on a CPU. For a quick try, set `evaluation_image_count: 20` in the settings: the same 20 images are selected every time, but the scores of such a small sample are not reliable.
 
 To redraw the chart from `docs/benchmark.csv`, which is a copy of `outputs/evaluation.csv`:
 
@@ -94,9 +95,28 @@ To redraw the chart from `docs/benchmark.csv`, which is a copy of `outputs/evalu
 uv run python scripts/plot_benchmark.py
 ```
 
-## Adding a model
+## Project structure
 
-Write a class with a `predict` method that returns `Detections`, add its name to `MODEL_NAMES` and load it in `load_detector`, in [models.py](src/detection_comparison/models.py).
+```
+config/settings.yaml         models, device and thresholds
+data/images/                 sample photos
+docs/                        benchmark results and figures
+scripts/plot_benchmark.py    draws the accuracy and speed chart
+src/detection_comparison/
+    annotate.py              runs the models on the photos
+    evaluate.py              measures accuracy, speed and memory on COCO
+    models.py                loads the models, with a common output format
+    config.py                reads and checks the settings
+    coco.py                  downloads the COCO images and annotations
+    visualization.py         draws boxes and masks
+tests/
+```
+
+### Adding a model
+
+In [models.py](src/detection_comparison/models.py), add an entry to `TORCHVISION_MODELS` or `ULTRALYTICS_MODELS`. Its name can then be used in the settings.
+
+For another library, write a class with a `predict` method that returns `Detections`, then add the model to `MODEL_NAMES` and `load_detector`.
 
 ## Tests
 
