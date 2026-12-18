@@ -37,9 +37,11 @@ The smallest model is not the fastest: SSDLite takes longer than YOLO26s. In a s
 
 ## Installation
 
-Requires [uv](https://docs.astral.sh/uv/getting-started/installation/). From the project folder:
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
+git clone https://github.com/PoitevinB/object-detection-comparison.git
+cd object-detection-comparison
 uv sync
 ```
 
