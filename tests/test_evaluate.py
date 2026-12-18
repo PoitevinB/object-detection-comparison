@@ -1,11 +1,18 @@
 """Check the accuracy computation on a small hand-made dataset."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
+from PIL import Image
 from pycocotools.coco import COCO
 
 from detection_comparison.coco import select_image_ids
-from detection_comparison.evaluate import compute_metrics, to_coco_results
+from detection_comparison.evaluate import (
+    compute_metrics,
+    evaluate_model,
+    to_coco_results,
+)
 from detection_comparison.models import Detections
 
 # COCO ids are not consecutive: "dog" is 18, whatever number a library gives it.
@@ -68,6 +75,25 @@ def test_low_scores_lower_recall_but_not_map(annotations: COCO) -> None:
     assert metrics["map"] == pytest.approx(1)
     assert metrics["precision"] == 1
     assert metrics["recall"] == 0.5
+
+
+def test_evaluate_model_scores_the_detections_of_a_model(
+    annotations: COCO, tmp_path: Path
+) -> None:
+    class PersonOnlyDetector:
+        def predict(self, image: Image.Image, score_threshold: float) -> Detections:
+            return Detections(np.array([[10, 10, 50, 90]]), ["person"], np.array([0.9]))
+
+    image_path = tmp_path / "photo.jpg"
+    Image.new("RGB", (120, 100)).save(image_path)
+
+    row = evaluate_model(PersonOnlyDetector(), annotations, {7: image_path})
+
+    assert row["images"] == 1
+    assert row["map"] == "0.500"
+    assert row["precision"] == "1.000"
+    assert row["recall"] == "0.500"
+    assert float(row["median_inference_ms"]) >= 0
 
 
 def test_image_selection_is_reproducible_and_ignores_input_order() -> None:
