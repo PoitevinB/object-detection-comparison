@@ -74,3 +74,4 @@ The sample photos keep their own licenses:
 
 - `image1.jpg`: [Lilly M](https://commons.wikimedia.org/wiki/File:Baegle_dwa.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `docs/comparison.jpg` is an annotated version under the same license.
 - `image2.jpg`: [Michael Miley](https://www.flickr.com/photos/mike_miley/4678754542/), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+- `image3.jpg`: [Chris Briggs](https://unsplash.com/photos/ILBrHd6PFJA), [Unsplash License](https://unsplash.com/license).
