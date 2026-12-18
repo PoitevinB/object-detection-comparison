@@ -6,7 +6,7 @@ import pytest
 from PIL import Image
 
 from detection_comparison import main as main_module
-from detection_comparison.models import MODEL_LOADERS, Detections
+from detection_comparison.models import Detections
 
 
 class FakeDetector:
@@ -22,15 +22,16 @@ def images_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     settings_path = tmp_path / "settings.yaml"
     settings_path.write_text(
         "models: [yolo, fasterrcnn]\n"
+        "device: cpu\n"
         "score_threshold: 0.5\n"
         "mask_threshold: 0.5\n"
+        "evaluation_image_count: 100\n"
         f"images_dir: {folder}\n"
         f"output_dir: {tmp_path / 'outputs'}\n",
         encoding="utf-8",
     )
     monkeypatch.setattr(main_module, "SETTINGS_PATH", settings_path)
-    monkeypatch.setitem(MODEL_LOADERS, "yolo", FakeDetector)
-    monkeypatch.setitem(MODEL_LOADERS, "fasterrcnn", FakeDetector)
+    monkeypatch.setattr(main_module, "load_detector", lambda *_: FakeDetector())
     return folder
 
 

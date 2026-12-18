@@ -35,7 +35,7 @@ def make_torchvision_detector(with_masks: bool = False) -> TorchvisionDetector:
         transforms=lambda: pil_to_tensor,
         meta={"categories": ["__background__", "dog", "cat"]},
     )
-    return TorchvisionDetector(FakeTorchvisionModel(with_masks), weights)
+    return TorchvisionDetector(FakeTorchvisionModel(with_masks), weights, device="cpu")
 
 
 def test_torchvision_detector_drops_detections_below_the_threshold() -> None:
@@ -66,7 +66,9 @@ def test_yolo_detector_returns_the_common_format() -> None:
     )
     fake_model = SimpleNamespace(predict=lambda image, **options: [result])
 
-    detections = YoloDetector(fake_model).predict(IMAGE, score_threshold=0.1)
+    detections = YoloDetector(fake_model, device="cpu").predict(
+        IMAGE, score_threshold=0.1
+    )
 
     assert detections.labels == ["dog", "cat"]
     assert detections.scores == pytest.approx([0.9, 0.4])

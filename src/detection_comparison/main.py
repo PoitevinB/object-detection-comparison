@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from detection_comparison.config import Settings, load_settings
-from detection_comparison.models import MODEL_LOADERS
+from detection_comparison.models import load_detector
 from detection_comparison.visualization import draw_detections
 
 SETTINGS_PATH = Path("config/settings.yaml")
@@ -24,7 +24,7 @@ def run_model(
 
     Returns one summary row per image, with the keys in SUMMARY_COLUMNS.
     """
-    detector = MODEL_LOADERS[model_name]()
+    detector = load_detector(model_name, settings.device)
     model_output_dir = settings.output_dir / model_name
     model_output_dir.mkdir(parents=True, exist_ok=True)
 
