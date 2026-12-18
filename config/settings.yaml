@@ -1,0 +1,14 @@
+# Models to run on every image: one name runs one model, several names compare them.
+# Available: ssdlite, fasterrcnn, maskrcnn, yolo
+models: [ssdlite, fasterrcnn, maskrcnn, yolo]
+
+# Minimum confidence, between 0 and 1, for a detection to be kept.
+score_threshold: 0.5
+
+# Mask R-CNN only: minimum probability, between 0 and 1, for a pixel to be colored
+# as part of an object. Lower values give larger masks.
+mask_threshold: 0.5
+
+# Paths are relative to the folder the program is run from.
+images_dir: data/images
+output_dir: outputs
