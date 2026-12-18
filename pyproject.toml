@@ -21,6 +21,7 @@ dependencies = [
 cpu = ["torch", "torchvision"]
 cuda = ["torch", "torchvision"]
 dev = [
+    "matplotlib>=3.10",
     "pytest>=8.0",
     "ruff>=0.9",
 ]
