@@ -25,7 +25,7 @@ Measured on the full COCO val2017 set with one GTX 1070 Ti, one image at a time.
 - **Best accuracy: RT-DETR-L.** It gains 5.3 mAP points over YOLO26s but takes almost four times as long.
 - **Very little GPU memory: SSDLite.** It uses the least memory, but it finds almost no small objects (mAP of 1.1).
 - **Research baseline: Faster R-CNN.** It is useful for comparing with earlier work, but YOLO26s and RT-DETR-L are both more accurate and much faster here.
-- **Closed-source product: check the license first.** YOLO26s and RT-DETR-L run through Ultralytics, which is under AGPL-3.0 or a paid license. torchvision, used for the other two, is under a BSD license, but notes that its pretrained weights may have their own terms.
+- **Closed-source product: check the license first.** YOLO26s and RT-DETR-L use Ultralytics (AGPL-3.0 or paid license). SSDLite and Faster R-CNN use torchvision (BSD license, but check the terms of the pretrained weights).
 
 The smallest model is not the fastest: SSDLite takes longer than YOLO26s. In a separate run on 200 images, its network took about 6 ms, less than the 8 ms of YOLO26s, but torchvision's post-processing added 15 ms.
 
@@ -53,7 +53,7 @@ uv sync --no-group cpu --group cuda
 
 ## Usage
 
-Choose the models in [config/settings.yaml](config/settings.yaml), which lists the available names. Mask R-CNN is also available, to outline objects, but is not part of the benchmark.
+Choose the models in [config/settings.yaml](config/settings.yaml), which lists the available names.
 
 ```yaml
 models: [fasterrcnn, yolo]
@@ -65,7 +65,7 @@ Then run:
 uv run python -m detection_comparison.annotate
 ```
 
-The first run downloads the model weights (about 460 MB for all five). Every `.jpg` file in `data/images` is processed, and the results are saved in `outputs/`:
+The first run downloads the model weights (about 280 MB for all four). Every `.jpg` file in `data/images` is processed, and the results are saved in `outputs/`:
 
 - `<model>/<image>.jpg`: the annotated images.
 - `summary.csv`: the number of objects and the inference time for each model and image.
@@ -86,7 +86,8 @@ With `device: cuda` and the four models in the settings:
 uv run --no-group cpu --group cuda python -m detection_comparison.evaluate
 ```
 
-The first run downloads the COCO val2017 annotations and images (about 1 GB). Results are saved in `outputs/evaluation.csv`. 
+The first run downloads the COCO val2017 annotations and images (about 1 GB). Results are saved in `outputs/evaluation.csv`.
+
 The default is the full 5,000 images, which would take many hours on a CPU. For a quick try, set `evaluation_image_count: 20` in the settings: the same 20 images are selected every time, but the scores of such a small sample are not reliable.
 
 To redraw the chart from `docs/benchmark.csv`, which is a copy of `outputs/evaluation.csv`:
@@ -108,7 +109,7 @@ src/detection_comparison/
     models.py                loads the models, with a common output format
     config.py                reads and checks the settings
     coco.py                  downloads the COCO images and annotations
-    visualization.py         draws boxes and masks
+    visualization.py         draws the boxes and labels
 tests/
 ```
 
@@ -128,7 +129,7 @@ The tests use fake models, so they do not download any weights.
 
 ## License
 
-The code is under [AGPL-3.0](LICENSE), the license of Ultralytics YOLO.
+The code is under [AGPL-3.0](LICENSE), the license of Ultralytics, which provides YOLO26s and RT-DETR-L.
 
 The sample photos keep their own licenses:
 
