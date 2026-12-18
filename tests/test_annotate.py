@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from detection_comparison import main as main_module
+from detection_comparison import annotate
 from detection_comparison.models import Detections
 
 
@@ -30,8 +30,8 @@ def images_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         f"output_dir: {tmp_path / 'outputs'}\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(main_module, "SETTINGS_PATH", settings_path)
-    monkeypatch.setattr(main_module, "load_detector", lambda *_: FakeDetector())
+    monkeypatch.setattr(annotate, "SETTINGS_PATH", settings_path)
+    monkeypatch.setattr(annotate, "load_detector", lambda *_: FakeDetector())
     return folder
 
 
@@ -40,7 +40,7 @@ def test_saves_one_image_and_one_summary_row_per_model(
 ) -> None:
     Image.new("RGB", (60, 40)).save(images_dir / "photo.jpg")
 
-    main_module.main()
+    annotate.main()
 
     with (tmp_path / "outputs" / "summary.csv").open(encoding="utf-8") as file:
         rows = list(csv.DictReader(file))
@@ -54,4 +54,4 @@ def test_saves_one_image_and_one_summary_row_per_model(
 
 def test_fails_clearly_when_there_is_no_image(images_dir: Path) -> None:
     with pytest.raises(FileNotFoundError, match="No .jpg image found"):
-        main_module.main()
+        annotate.main()

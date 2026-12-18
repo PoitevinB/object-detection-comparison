@@ -8,6 +8,7 @@ import yaml
 
 from detection_comparison.models import MODEL_NAMES
 
+SETTINGS_PATH = Path("config/settings.yaml")
 COCO_VAL2017_SIZE = 5000
 
 

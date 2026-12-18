@@ -18,8 +18,7 @@ from detection_comparison.coco import (
     load_annotations,
     select_image_ids,
 )
-from detection_comparison.config import load_settings
-from detection_comparison.main import SETTINGS_PATH
+from detection_comparison.config import SETTINGS_PATH, load_settings
 from detection_comparison.models import Detections, Detector, load_detector
 
 COCO_DIR = Path("data/coco")
@@ -38,8 +37,8 @@ RESULT_COLUMNS = [
 # mAP covers all confidence levels, so almost every detection must be kept.
 # 0.001 is the value Ultralytics uses for its own evaluation.
 SCORE_THRESHOLD = 0.001
-# Precision and recall are given at the display threshold of the notebook this
-# project comes from.
+# Precision and recall need one fixed threshold: 0.5, the default score_threshold in
+# settings.yaml.
 PRECISION_RECALL_SCORE = 0.5
 
 logger = logging.getLogger(__name__)

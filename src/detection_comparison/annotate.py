@@ -7,11 +7,10 @@ from pathlib import Path
 
 from PIL import Image
 
-from detection_comparison.config import Settings, load_settings
+from detection_comparison.config import SETTINGS_PATH, Settings, load_settings
 from detection_comparison.models import load_detector
 from detection_comparison.visualization import draw_detections
 
-SETTINGS_PATH = Path("config/settings.yaml")
 SUMMARY_COLUMNS = ["model", "image", "objects", "inference_ms"]
 
 logger = logging.getLogger(__name__)
